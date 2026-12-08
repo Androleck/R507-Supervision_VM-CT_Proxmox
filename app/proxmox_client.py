@@ -1,25 +1,29 @@
 import requests
+from pydantic import BaseModel
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 import urllib3
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
+class ClusterConfig(BaseModel):
+     url: str
+     token_id: str
+     token_secret: str
+     verify_ssl: bool = False
+
 class Settings(BaseSettings):
-    proxmox_url: str
-    proxmox_token_id: str
-    proxmox_token_secret: str
-    proxmox_verify_ssl: bool
+    proxmox_clusters: dict[str, ClusterConfig]
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
 
 class Proxmox:
-    def __init__(self, settings: Settings):
-        self.url = settings.proxmox_url + "/api2/json"
-        self.verify_ssl = settings.proxmox_verify_ssl
+    def __init__(self, settings: ClusterConfig):
+        self.url = settings.url + "/api2/json"
+        self.verify_ssl = settings.verify_ssl
         self.header = {
             "Authorization": (
-                f"PVEAPIToken={settings.proxmox_token_id}="
-                f"{settings.proxmox_token_secret}"
+                f"PVEAPIToken={settings.token_id}="
+                f"{settings.token_secret}"
             )
         }
 
@@ -85,20 +89,3 @@ class Proxmox:
         pourcent_disk = round((now / total *100), 2)
         return pourcent_disk
 
-    def vm(self, name):
-        vms = self.liste_vm()
-        for vm in vms:
-            if vm['name'] == name:
-                return vm
-
-
-
-settings = Settings()
-test = Proxmox(settings)
-print(test.get_status("serv-satis"))
-# print(test.get_status("vitrine-prj"))
-# print(test.usage_ram("ServMinecraft"))
-# # print(test.usage_ram("vitrine-prj"))
-
-# print(test.usage_stockage("serv-satis"))
-# print(test.usage_cpu('serv-satis'))
