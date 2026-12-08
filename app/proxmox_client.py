@@ -65,7 +65,7 @@ class Proxmox:
         cpu_pourcent = round(cpu_vm * 100,2)
         if cpu_vm is None:
             raise ValueError(f"Information sur le CPU indisponible, VM : {name}")
-        return f"La VM {name} consomme {cpu_pourcent}% du CPU alloué"
+        return cpu_pourcent
     
     def usage_ram(self, name):
         vm = self.get_vm(name, state=True)
@@ -74,7 +74,7 @@ class Proxmox:
         if mem is None or maxmem is None or maxmem <= 0:
             raise ValueError(f"Information sur la ram indisponible, VM : {name}")
         ram_pourcent = round((mem / maxmem *100),2)
-        return f"La VM {name} consomme {ram_pourcent}% de ram"
+        return ram_pourcent
 
     def usage_stockage(self, name):
         vm = self.get_vm(name, state=True)
@@ -83,7 +83,7 @@ class Proxmox:
         if total is None or now is None or total <= 0:
             raise ValueError(f"Information sur le stockage indisponible, VM : {name}")
         pourcent_disk = round((now / total *100), 2)
-        return f"La VM {name} consomme {pourcent_disk}% du disque"
+        return pourcent_disk
 
     def vm(self, name):
         vms = self.liste_vm()
